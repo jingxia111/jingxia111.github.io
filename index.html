@@ -210,7 +210,7 @@ function drawBg(t){
 const DEFAULT_NAMES = "房雨薇\n房胜\n嵇雨馨\n朱招康\n罗旭\n陈明阳\n伏昔冉\n王思睿\n张文静\n魏宇旋\n朱子妍\n胡子田\n朱苏豫\n张梓轩\n陈多多\n刘孟杰\n左羚彤\n丁寅丞\n从馨鑫\n李佳男\n刘俊杰\n袁梓墨\n王思涵\n唐雨宸\n王政淏\n张雅婷\n刘城旭\n卜文杰\n徐硕\n王艳阳\n罗淑雅\n陈秋月\n刘子瑞\n陈轶凡\n姚子豪\n叶诗涵\n江欣雨\n魏启睿\n杨嘉俊\n王又卉\n李思涵\n索嘉凝\n宁雨萱\n陈学知\n李辕\n孙语嫣\n赵天祥\n杨镇源\n苏楠\n曹雅萱\n周志勇\n蔡雨轩\n韩潇冉\n李菡\n张依诺\n吴圣浩\n唐羽馨\n王玉坤\n赵子琪".split('\n');
 let names = DEFAULT_NAMES.slice();
 // 仅显示、不参与抽取的名字（抽中概率为 0）
-const EXCLUDED = new Set(['张依诺','房胜','韩潇冉']);
+const EXCLUDED = new Set([]); // 无排除：所有人参与抽取
 let points = [];
 let rotY = 0, rotX = -0.12;
 let spin = 0.0018;
