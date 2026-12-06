@@ -83,6 +83,7 @@
   .toggle.on .sw::after{left:17px}
   .spacer{flex:1}
   .mini{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#cfdbff;font-size:12px;padding:7px 12px;border-radius:9px;cursor:pointer;transition:.2s}
+  #trackBtn{border-color:rgba(87,230,255,.45);color:var(--cyan)}
   .mini:hover{background:rgba(255,255,255,.12)}
 
   .names-box{display:none}
@@ -102,6 +103,7 @@
 </style>
 </head>
 <body>
+  <audio id="bgmNew" loop preload="none" src="bgm_new.mp3"></audio>
   <audio id="bgm" loop preload="none" src="bgm.mp3"></audio>
   <div class="nebula"></div>
   <canvas id="bg"></canvas>
@@ -133,6 +135,7 @@
       <label class="toggle on" id="uniqTg"><div class="sw"></div><span>不重复</span></label>
       <label class="toggle on" id="voiceTg"><div class="sw"></div><span>语音</span></label>
       <label class="toggle" id="musicTg"><div class="sw"></div><span>音乐</span></label>
+      <button class="mini" id="trackBtn" title="切换音乐">♪ 视频音乐</button>
       <div class="spacer"></div>
       <button class="mini" id="listBtn">名单 ✎</button>
       <button class="mini" id="fullBtn">全屏</button>
@@ -391,17 +394,46 @@ $('#listBtn').addEventListener('click',()=>$('#namesBox').classList.toggle('open
 $('#uniqTg').addEventListener('click',function(){uniqOn=!uniqOn;this.classList.toggle('on',uniqOn)});
 $('#voiceTg').addEventListener('click',function(){voiceOn=!voiceOn;this.classList.toggle('on',voiceOn);if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel()});
 
-/* 背景音乐：内嵌音频，单文件离线可用 */
-const bgm=$('#bgm');
-bgm.volume=0.35;
-$('#musicTg').addEventListener('click',function(){
+/* 背景音乐：双音源切换，视频音频优先 */
+const bgmNew=$('#bgmNew');   // 视频提取音频（优先）
+const bgmOld=$('#bgm');      // 原背景音乐
+bgmNew.volume=0.35;
+bgmOld.volume=0.35;
+let musicOn=false;
+let currentTrack='new';      // 'new' = 视频音频, 'old' = 原音乐
+const musicBtn=$('#musicTg');
+const trackBtn=$('#trackBtn');
+
+function activeBgm(){ return currentTrack==='new' ? bgmNew : bgmOld; }
+function inactiveBgm(){ return currentTrack==='new' ? bgmOld : bgmNew; }
+
+function syncTrackBtn(){
+  trackBtn.textContent = currentTrack==='new' ? '♪ 视频音乐' : '♪ 原音乐';
+}
+
+musicBtn.addEventListener('click',function(){
   const btn=this;
-  if(bgm.paused){
-    bgm.play().then(()=>btn.classList.add('on')).catch(()=>alert('音乐播放失败，请检查浏览器设置'));
+  if(!musicOn){
+    // 开启：播放当前音源（默认视频音频）
+    const a=activeBgm();
+    a.play().then(()=>{musicOn=true;btn.classList.add('on')}).catch(()=>alert('音乐播放失败，请检查浏览器设置'));
   }else{
-    bgm.pause(); btn.classList.remove('on');
+    // 关闭：暂停所有音源
+    bgmNew.pause(); bgmOld.pause();
+    musicOn=false; btn.classList.remove('on');
   }
 });
+
+trackBtn.addEventListener('click',function(){
+  // 切换到另一首
+  inactiveBgm().pause();
+  currentTrack = currentTrack==='new' ? 'old' : 'new';
+  syncTrackBtn();
+  if(musicOn){
+    activeBgm().play().catch(()=>{musicOn=false;musicBtn.classList.remove('on')});
+  }
+});
+syncTrackBtn();
 // 全屏
 $('#fullBtn').addEventListener('click',()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); });
 // 重置
